@@ -4,7 +4,7 @@
 
 ## Objetivo y estado
 - **Objetivo de producto (aprobado):** los aprendices **no se acercan a ninguna cámara, quiosco ni teléfono** para registrar su asistencia. Las cámaras instaladas en el aula los identifican mientras entran y permanecen en clase.
-- **Base jurídica (aprobada, 2026-10-09):** el responsable del proyecto declara que cuenta con la autorización para el tratamiento biométrico de mayores y de menores de edad (vía su representante). La referencia documental se archiva en el ADR de base jurídica. Se mantienen la transparencia, el aviso en el aula, los derechos del titular y la revocación.
+- **Base jurídica (aprobada, 2026-10-09):** el responsable del proyecto declara que cuenta con la autorización para el tratamiento biométrico de mayores y de menores de edad (vía su representante). La referencia documental se archiva en ADR-0003. Se mantienen la transparencia, el aviso en el aula, los derechos del titular y la revocación.
 - **Tipo de reconocimiento:** identificación **1:N de conjunto cerrado**. La galería contiene **únicamente** a los aprendices de la ficha asignada a la sesión activa (N ≈ 20–40). Nunca se busca contra toda la base, ni fuera del aula y del horario de la sesión.
 - **Puerta técnica (vigente):** la autorización legal no garantiza la precisión. El paso a confirmación automática depende de métricas medidas en el aula real (ver "Modos de operación").
 
@@ -31,7 +31,7 @@ Ver `docs/research/01-camaras-aula.md`. Resumen:
 |---|---|---|
 | `SOMBRA` | Identifica y registra métricas; **no** afecta la asistencia. El instructor llama lista como siempre. | Cámaras instaladas y calibradas |
 | `ASISTIDO` | Prellena la lista: "identificados" y "pendientes". El instructor confirma con un toque. | Informe de SOMBRA con FAR/FRR/FTA por sector |
-| `AUTOMÁTICO` | Por encima del umbral alto, confirma la presencia automáticamente. Por debajo, la deja pendiente de revisión. El instructor sigue pudiendo corregir. | Métricas que cumplan los objetivos del ADR de precisión del check-in pasivo + aprobación registrada |
+| `AUTOMÁTICO` | Por encima del umbral alto, confirma la presencia automáticamente. Por debajo, la deja pendiente de revisión. El instructor sigue pudiendo corregir. | Métricas que cumplan los objetivos de ADR-0014 + aprobación registrada |
 
 El cambio de modo es una acción privilegiada (MFA y auditoría) y guarda el informe de métricas que lo respalda.
 
@@ -53,7 +53,7 @@ El cambio de modo es una acción privilegiada (MFA y auditoría) y guarda el inf
 
 ## Seguridad y privacidad
 - Vídeo procesado en el edge; **no se graba por defecto**; no sale vídeo de la LAN; solo salen eventos.
-- Recortes faciales: no se almacenan. Excepción: muestras de calibración en modo SOMBRA, con consentimiento específico, cifradas y con retención corta (ADR de retención).
+- Recortes faciales: no se almacenan. Excepción: muestras de calibración en modo SOMBRA, con consentimiento específico, cifradas y con retención corta (ADR-0010).
 - Aviso visible en el aula; el aprendiz puede consultar sus observaciones en "Mi asistencia".
 - Auditoría de cambios de modo, umbrales y accesos.
 
@@ -68,4 +68,4 @@ El cambio de modo es una acción privilegiada (MFA y auditoría) y guarda el inf
 - Prueba de arquitectura: `security_ops` no puede invocar `ClosedSetIdentifier`.
 
 ## ADR relacionadas
-Modalidad de captura, retención biométrica, proveedor/modelo facial, hardware/edge y objetivos de precisión para pasar a ASISTIDO y AUTOMÁTICO (ver `specs/09-decisiones-abiertas.md`).
+ADR-0006 (modalidad), ADR-0010 (retención), ADR-0012 (proveedor/modelo), ADR-0013 (hardware/edge), ADR-0014 (objetivos de precisión). Índice en `docs/adr/README.md`.

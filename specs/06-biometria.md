@@ -9,11 +9,11 @@
 - **Excluido:** 1:N contra toda la base, identificación en pasillos o CCTV, búsqueda de personas entre cámaras, vigilancia continua, reconocimiento de emociones.
 
 ## Base jurídica
-Aprobada por el responsable del proyecto el 2026-10-09 para mayores y menores (con autorización de su representante); la referencia se archiva en el ADR de base jurídica. Se mantienen: aviso, finalidad explícita (asistencia), revocación, derechos del titular y auditoría de accesos.
+Aprobada por el responsable del proyecto el 2026-10-09 para mayores y menores (con autorización de su representante); la referencia se archiva en ADR-0003. Se mantienen: aviso, finalidad explícita (asistencia), revocación, derechos del titular y auditoría de accesos.
 
 ## Requisitos funcionales
 - **Enrolamiento** desde el teléfono del aprendiz durante el registro, o asistido por Bienestar/instructor: instrucciones, una sola cara, calidad (pose, iluminación, nitidez), varias vistas (frontal y ligeramente laterales, para parecerse a lo que verán las cámaras del aula) y PAD en la captura.
-- **Vinculación de identidad:** el instructor valida que la persona enrolada corresponde al aprendiz de su ficha (validación de pertenencia, HU-05). Método exacto: ADR de prueba de identidad.
+- **Vinculación de identidad:** el instructor valida que la persona enrolada corresponde al aprendiz de su ficha (validación de pertenencia, HU-05). Método exacto: ADR-0005.
 - **No bloqueante:** sin enrolamiento, la cuenta puede estar `ACTIVA` y la asistencia se registra por el flujo manual del instructor.
 - **Re-enrolamiento** cuando la calidad de identificación en aula baje de forma sostenida, o a petición del aprendiz.
 - Plantillas cifradas (cifrado de sobre con KMS) y segregadas en la base del servicio biométrico. Las imágenes de enrolamiento son efímeras: se descartan tras generar la plantilla, salvo fundamento documentado.

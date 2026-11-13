@@ -12,7 +12,10 @@
 | C12 — SARA | Disponible para **todos los roles** con su alcance (spec 11) |
 | CI | **GitHub Actions** |
 | Cámaras | Recomendación en `docs/research/01-camaras-aula.md` |
-| Pendientes | Sprint 1 (§7), C2 (renumeración de ADR), C3–C5 y C7–C11, Celery vs. Dramatiq |
+| Sprint 1 (§7) | **Aprobado** 2026-11-12 |
+| C2 — ADR | **Aplicada** 2026-11-12: registro único en `docs/adr/README.md` |
+| Workers | **Celery** (ADR-0018) |
+| Pendientes | C3–C5, C7–C11 |
 
 > **Convención de este documento**
 > - **[APROBADO]** — requisito o decisión que ya consta en la documentación del paquete (plan.md / specs / CLAUDE.md).
@@ -321,7 +324,7 @@ Un solo esquema de hitos. Pistas paralelas: **Pista I (institucional)** y **Pist
 | **M6** Seguimiento | justificaciones, adjuntos con antivirus, apelaciones, conteo de inasistencias, alertas, bandeja + SSE, mensajería, reportes PDF/CSV | M4 | H4, Sprints 5–6 | Ausencia original intacta |
 | **M7** PWA y push | manifest, service worker, VAPID, ack, escalamiento | M6 | H5 | Payload sin datos privados |
 | **M8** Cámaras de aula — base técnica | compra e instalación (entrada + panorámica frontal), ingesta RTSP/ONVIF, salud, benchmark del edge, calidad facial por sector, panel del instructor "sin datos/pendiente" | M4 + hardware (Pista H) | Sprint 3 (parte), H6 | Mediciones documentadas |
-| **M9** Check-in pasivo en producción | galería por sesión en el edge, observaciones → lista prellenada, modos SOMBRA → ASISTIDO → AUTOMÁTICO, FAR/FRR/FTA por sector, sesgo | M5, M8 | H3/H6 | Métricas que cumplan el ADR de precisión para cada cambio de modo |
+| **M9** Check-in pasivo en producción | galería por sesión en el edge, observaciones → lista prellenada, modos SOMBRA → ASISTIDO → AUTOMÁTICO, FAR/FRR/FTA por sector, sesgo | M5, M8 | H3/H6 | Métricas que cumplan ADR-0014 para cada cambio de modo |
 | **M10** Centro de mando y zonas | streams con token, zonas, detector de persona, incidentes revisables, visitantes, vigilancia | M7, M8 | H6, Entrega D | "Verificar autorización", nunca "intruso" |
 | **M11** SARA (todos los roles) | texto → voz push-to-talk, herramientas por rol con el alcance del usuario, confirmación + MFA en acciones sensibles | M6 | H5, Entrega C | Prompt injection no salta RBAC/ABAC |
 | **M12** Robustez y expansión | carga, caídas, multi-sede, multi-organización comercial, DR | todos | H7, Entrega E | RTO/RPO probados |
