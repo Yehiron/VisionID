@@ -6,6 +6,7 @@ localmente; en CI se define ``SARA_REQUIRE_INTEGRATION=1`` y entonces fallan.
 """
 
 import os
+import secrets
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -15,7 +16,8 @@ from sqlalchemy import Engine, create_engine, text
 from sara.shared.config import Settings
 
 API_ROOT = Path(__file__).resolve().parents[1]
-TEST_SECRET = "clave-de-pruebas-no-usar-en-produccion-0123456789"
+# Clave efímera generada en cada ejecución: nunca hay un secreto fijo en el repositorio.
+TEST_SECRET = secrets.token_urlsafe(48)
 
 
 def make_settings(**overrides: object) -> Settings:
