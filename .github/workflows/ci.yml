@@ -1,0 +1,118 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    name: API (lint, tipos, pruebas, migraciones)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/api
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: sara
+          POSTGRES_PASSWORD: sara-ci
+          POSTGRES_DB: sara_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U sara -d sara_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      SARA_TEST_DATABASE_URL: postgresql+psycopg://sara:sara-ci@localhost:5432/sara_test
+      SARA_TEST_REDIS_URL: redis://localhost:6379/15
+      SARA_REQUIRE_INTEGRATION: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --frozen --python 3.12
+      - name: Formato
+        run: uv run ruff format --check .
+      - name: Lint
+        run: uv run ruff check .
+      - name: Tipos
+        run: uv run mypy
+      - name: Fronteras entre módulos
+        run: uv run lint-imports
+      - name: Migraciones (upgrade → downgrade → upgrade)
+        env:
+          SARA_DATABASE_URL: ${{ env.SARA_TEST_DATABASE_URL }}
+        run: |
+          uv run alembic upgrade head
+          uv run alembic downgrade base
+          uv run alembic upgrade head
+      - name: Pruebas con cobertura
+        run: uv run pytest --cov --cov-report=xml --cov-report=term
+      - name: Cobertura mínima en autorización y dominio de identidad (85 %)
+        run: uv run coverage report --include="src/sara/shared/authz/*,src/sara/identity/domain/*" --fail-under=85
+      - name: Cobertura total mínima (80 %)
+        run: uv run coverage report --fail-under=80
+      - name: Auditoría de dependencias
+        run: uv run pip-audit --skip-editable --progress-spinner off
+
+  web:
+    name: Web (lint, tipos, pruebas, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Auditoría de dependencias (producción, cualquier severidad)
+        run: npm audit --omit=dev
+      - name: Auditoría de dependencias (todas, alta o crítica)
+        run: npm audit --audit-level=high
+
+  security:
+    name: Seguridad (secretos y SAST)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Semgrep
+        run: |
+          python3 -m pip install --quiet semgrep
+          semgrep scan --config p/python --config p/typescript --config p/secrets \
+            --metrics=off --error --exclude apps/web/node_modules
+
+  docker:
+    name: Imagen de la API
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t sara-api:ci apps/api

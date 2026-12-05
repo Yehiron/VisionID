@@ -1,15 +1,20 @@
-# Spec 09 — Registro de decisiones pendientes (no asumir)
-- **ADR-001:** ~~pendiente~~ **APROBADA 2026-10-09** — base jurídica para biometría de mayores y menores declarada por el responsable del proyecto. Falta archivar la referencia documental (acta, autorización, DPIA).
-- **ADR-002:** fuente de verdad para fichas, instructores y matrícula (importación SENA, API autorizada o administración).
-- **ADR-003:** prueba de identidad inicial: quién valida que fotos/plantilla corresponden al aprendiz.
-- **ADR-004:** ~~pendiente~~ **DECIDIDA 2026-10-09** — check-in pasivo por cámaras de aula, sin que el aprendiz se acerque; contingencia: confirmación del instructor; 1:1 desde el teléfono, opcional. Ver spec 14.
-- **ADR-005:** regla de tardanza en escenarios de instructor tardío y horarios modificados.
-- **ADR-006:** límite de justificación, autoridad de aprobación, criterios de apelación y coordinación.
-- **ADR-007:** umbrales de alerta y si se cuentan sesiones, horas o porcentaje; diferenciar ausencias justificadas.
-- **ADR-008:** plazos de conservación de imágenes/plantillas, ubicación de infraestructura y proveedores.
-- **ADR-009:** disponibilidad, concurrencia y política offline institucional.
-- **ADR-010:** alcance de voz/IA (P1) y visualización de cámaras (P2) conforme autorizaciones.
-Cada ADR incluirá contexto, opciones, decisión, consecuencias, aprobador y fecha.
+# Spec 09 — Registro de decisiones
 
-- **ADR-011:** especificación y ubicación exacta de cámara 360° (fisheye vs PTZ), video útil por rostro, condiciones de aula, servidor edge.
-- **ADR-012:** objetivos cuantitativos de precisión (FAR/FRR/FTA, latencia) para pasar cada ambiente de SOMBRA → ASISTIDO → AUTOMÁTICO. El fundamento jurídico ya está aprobado (ADR-001).
+El registro oficial y su estado están en **[`docs/adr/README.md`](../docs/adr/README.md)** (numeración única ADR-0001…; C2 aplicada el 2026-11-12). Esta spec ya no mantiene una lista propia, para evitar duplicados.
+
+Resumen de decisiones aún abiertas (no asumir):
+- ADR-0004 fuente de verdad de la matrícula.
+- ADR-0005 prueba de identidad para el enrolamiento.
+- ADR-0007 reglas de tardanza, descansos y salidas.
+- ADR-0008 justificaciones y apelaciones.
+- ADR-0009 umbrales de alertas.
+- ADR-0010 retención biométrica e infraestructura.
+- ADR-0011 disponibilidad, RTO/RPO y offline.
+- ADR-0012 proveedor facial y PAD.
+- ADR-0013 hardware de cámaras y edge (propuesta en `docs/research/01-camaras-aula.md`).
+- ADR-0014 objetivos de precisión SOMBRA → ASISTIDO → AUTOMÁTICO.
+- ADR-0015 Google OIDC institucional.
+- ADR-0016 escalamiento SMS/llamada.
+- ADR-0017 proveedor LLM/STT de SARA.
+
+Cada ADR incluye contexto, opciones, decisión, consecuencias, aprobador y fecha (plantilla en `docs/adr/0000-plantilla.md`).

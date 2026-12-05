@@ -1,0 +1,6 @@
+# Falsos positivos revisados (2026-12-05). Ninguno es un secreto real:
+# - .env.example: texto de ejemplo "cambia-esto-por-una-clave…", ya reemplazado por un valor vacío.
+# - conftest.py: clave ficticia de pruebas, ya reemplazada por una generada en cada ejecución.
+# Solo se ignoran estas huellas exactas (commit:archivo:regla:línea); cualquier hallazgo nuevo sigue fallando.
+19104ba8ae2aee4d1087356274efcbaaab0e6ffa:.env.example:generic-api-key:5
+19104ba8ae2aee4d1087356274efcbaaab0e6ffa:apps/api/tests/conftest.py:generic-api-key:18

@@ -43,4 +43,4 @@ specs/
 ```
 
 ## Decisiones ADR pendientes
-`ADR-011`: proveedor y liveness; `ADR-012`: límites y política de retención biométrica; `ADR-013`: hardware/RTSP para piloto; `ADR-014`: RTO/RPO; `ADR-015`: origen oficial matrícula; `ADR-016`: modo de autenticación institucional Google; `ADR-017`: escalamiento SMS/llamada y costo.
+Ver `docs/adr/README.md` (ADR-0010 retención, ADR-0011 RTO/RPO, ADR-0012 proveedor y liveness, ADR-0013 hardware, ADR-0004 matrícula, ADR-0015 Google, ADR-0016 SMS/llamada).

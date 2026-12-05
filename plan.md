@@ -134,5 +134,5 @@ Implementar arquitectura modular hexagonal, dominio por contextos, estados expl�
 - **Pipeline:** IP/PoE/RTSP/ONVIF → edge → dewarping (si aplica) → detección y calidad facial → identificación de conjunto cerrado → observaciones deduplicadas → decisión según el modo del ambiente → panel del instructor y pendientes.
 - **No registrar ausencias por desaparición visual**: descanso, ocultación, cámara desconectada, iluminación o salida autorizada no equivalen a ausencia. Un rostro detectado una vez tampoco demuestra horas de permanencia.
 - **Primera prueba física:** una 360° en salón, segunda cámara de zona de acceso; inventario y prueba del modelo real, distancia máxima a rostros, iluminación, FPS, red, oclusiones, falsas coincidencias, falsos rechazos y capacidad edge. Nunca dimensionar GPU sin mediciones.
-- **Condición de producción:** el respaldo jurídico está aprobado; el paso a ASISTIDO o AUTOMÁTICO en cada ambiente exige métricas que cumplan el ADR de precisión. El seguimiento entre cámaras sigue excluido.
+- **Condición de producción:** el respaldo jurídico está aprobado; el paso a ASISTIDO o AUTOMÁTICO en cada ambiente exige métricas que cumplan ADR-0014. El seguimiento entre cámaras sigue excluido.
 - **Documento rector:** `specs/14-checkin-camara-360.md`; la spec 06 regula el enrolamiento, las plantillas y el 1:1 de contingencia.

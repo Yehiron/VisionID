@@ -28,3 +28,40 @@ Incluye plan por hitos H0–H7, centro de mando con dos cámaras piloto, zonas r
 
 ## Actualización 2.2 — Cámara 360°
 **v2.3:** check-in pasivo por cámaras de aula (el aprendiz solo entra), con identificación de conjunto cerrado por ficha y modos SOMBRA → ASISTIDO → AUTOMÁTICO. Base jurídica aprobada. SARA para todos los roles. CI en GitHub Actions. Lee `specs/14-checkin-camara-360.md`. No debe confundirse con reconocimiento continuo en zonas de vigilancia.
+
+## Desarrollo (código de SARA)
+
+Monorepo: `apps/api` (FastAPI, Python 3.12, uv), `apps/web` (React 19 + Vite), `infra/compose` (Docker Compose). Decisiones en `docs/adr/`; modelo de amenazas en `docs/threat-model/`.
+
+**Requisitos:** Docker, [uv](https://docs.astral.sh/uv/), Node 22, `make`.
+
+### Primer arranque
+1. `cp .env.example .env` y completa los valores: `SARA_SECRET_KEY` de 32+ caracteres y las contraseñas de PostgreSQL/MinIO. Puedes generarlos con `openssl rand -base64 48`. `.env` nunca se versiona.
+2. `make up` levanta PostgreSQL, Redis, MinIO, Mailpit, aplica las migraciones y arranca la API, el worker Celery y la web.
+3. `make seed` crea organizaciones y usuarios **ficticios** (`superadmin@`, `coordinacion@`, `instructor@`, `aprendiz@demo.test`). La contraseña sale de `SARA_SEED_PASSWORD`; si está vacía, se genera y se imprime una sola vez.
+4. Abre http://localhost:5173.
+
+### Puertos por defecto (configurables en `.env`)
+| Servicio | Puerto |
+|---|---|
+| Web (Vite) | 5173 |
+| API | `SARA_API_PORT` = 8001 |
+| PostgreSQL | `SARA_PG_PORT` = 5433 |
+| Redis | `SARA_REDIS_PORT` = 6380 |
+| Mailpit (correo de prueba) | 8025 |
+
+### Comandos
+| Comando | Qué hace |
+|---|---|
+| `make up` / `make down` | Levanta / detiene todo el entorno |
+| `make infra` | Solo PostgreSQL y Redis, más la BD `sara_test` |
+| `make test` | Pruebas de API (unitarias e integración contra PG/Redis reales) y de web |
+| `make check` | ruff, mypy estricto, import-linter, eslint y tipos de TypeScript (lo mismo que CI) |
+| `make logs` | Logs de la API y el worker |
+
+### Reglas que el CI hace cumplir
+- Toda ruta declara su política (`public()` o `require(permiso)`), y toda ruta POST/PUT/PATCH/DELETE exige CSRF.
+- El dominio no importa FastAPI, SQLAlchemy, Redis ni Celery (import-linter).
+- Cobertura ≥ 85 % en `shared/authz` e `identity/domain`; ≥ 80 % en total.
+- Sin secretos (gitleaks), sin vulnerabilidades altas en dependencias (`pip-audit`, `npm audit`), Semgrep.
+- Nunca registrar contraseñas, tokens, fotos ni embeddings en logs: hay una prueba que lo verifica.
