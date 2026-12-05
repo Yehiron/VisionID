@@ -25,8 +25,8 @@
 
 ## 2. Estructura final
 
-**Totales tras la organización (verificado por JQL):** 96 issues — 13 épicas, 42 historias, 27 tareas, 9 spikes, 4 subtareas, 1 error.
-**Por estado:** 75 *Tareas por hacer* · 5 *En curso* · 8 *QA/Testing* · 8 *Finalizada*.
+**Totales tras la organización (verificado por JQL):** 108 issues — 13 épicas, 42 historias, 39 tareas (12 de ellas ceremonias VID-97..108), 9 spikes, 4 subtareas, 1 error.
+**Por estado:** 87 *Tareas por hacer* · 5 *En curso* · 8 *QA/Testing* · 8 *Finalizada*.
 **Etiqueta `mvp`:** 49 issues · **Sin responsable (no épicas, no terminados):** 35 (no se inventaron responsables).
 
 Jerarquía: **Épica → Historia/Tarea/Spike/Error → Subtarea**. Cada issue nuevo trae: formato *Como/Quiero/Para*, rol, valor, MoSCoW, prioridad, release, escenarios Gherkin (éxito, alternativo y error), dependencias, seguridad, casos excepcionales, DoD y trazabilidad (`spec02/HU-xx`, `plan.md`).
@@ -135,9 +135,11 @@ Bloqueos externos: decisión C11, referencia jurídica (ADR-0003), regla RN-11, 
 |---|---|---|---|---|
 | VID Sprint 1 | 3 | cerrado | US-101 autenticación | (histórico, sin modificar) |
 | **VID Sprint 2** (activo) | 36 | 2026-12-05 → 2026-12-19 (sin cambios) | Cerrar identidad base: fusionar PR #1/#2, avanzar VID-57, 58 y VID-84, terminar DOC-03/04/05/07/09 | VID-2..8, 14→movida a S3, 15, 40, 41, 42, 44, 46, 52, 53, 54, 55, 56, 57, 58, **84** |
-| VID Sprint 3 – Identidad completa y decisiones habilitantes | 37 | sin fechas | MFA (si C11) + spikes/ADR habilitantes | VID-14, 64, 68, 77, 78, 83, 85, 87 |
-| VID Sprint 4 – Core académico | 38 | sin fechas | Autorregistro, fichas, altas, perfil, amenazas v1, DPIA | VID-18, 21, 65, 66, 86, 88 |
-| VID Sprint 5 – Validación, permisos y consentimiento | 39 | sin fechas | Validación instructor, roles, consentimiento, sesiones de formación, objetivos de precisión | VID-16, 19, 22, 67, 69, 79 |
+| VID Sprint 3 – Identidad completa y decisiones habilitantes | 37 | sin fechas | MFA (si C11) + spikes/ADR habilitantes | VID-14, 64, 68, 77, 78, 83, 85, 87 + ceremonias 100–102 |
+| VID Sprint 4 – Core académico | 38 | sin fechas | Autorregistro, fichas, altas, perfil, amenazas v1, DPIA | VID-18, 21, 65, 66, 86, 88 + ceremonias 103–105 |
+| VID Sprint 5 – Validación, permisos y consentimiento | 39 | sin fechas | Validación instructor, roles, consentimiento, sesiones de formación, objetivos de precisión | VID-16, 19, 22, 67, 69, 79 + ceremonias 106–108 |
+
+El Sprint 2 incluye además sus ceremonias VID-97..99. Las ceremonias se crearon sin responsable ni fechas y en *Tareas por hacer*: el equipo asigna Scrum Master y registra el acta antes de cerrarlas.
 
 Las fechas de los Sprints 3–5 se dejaron vacías a propósito: no hay velocidad medida. **Capacidad preliminar:** ~20–25 SP por sprint para un equipo de 4 personas a tiempo parcial; se recalibra con la velocidad real del Sprint 2.
 Siguientes sprints sugeridos (aún no creados): **S6** VID-23, 26, 30, 70, 80 · **S7** VID-25, 28, 81, 82 (piloto en SOMBRA) · **S8** VID-31, 32, 33, 72, 73, 75 · **S9** VID-34, 35, 36, 71, 74, 76, 89, 92.
@@ -275,14 +277,36 @@ Mapeo con el flujo actual: *Tareas por hacer* = Backlog/Ready, *En curso* = In P
 
 **Dashboard sugerido "VisionID — Salud del proyecto":** Sprint burndown (tablero 2) · Gráfico circular por estado (filtro *MVP pendiente*) · Lista *Bloqueados* · Lista *Seguridad y biometría* · Lista *Requiere alineación* · Created vs Resolved (30 días) · Carga por responsable.
 
-## 19. Convenciones GitHub ↔ Jira
+## 19. Convención de nombres de los issues (aplicada el 2026-12-05)
+
+Todos los títulos siguen el formato **`CÓDIGO · Verbo en infinitivo + objeto`**, para que el tablero se lea como una lista ordenada y cada issue se identifique por su tipo de un vistazo.
+
+| Prefijo | Tipo de issue | Ejemplo |
+|---|---|---|
+| `HU-nn` | Historia de usuario | `HU-05 · Registrar altas institucionales` |
+| `SUB-nn` | Subtarea de una historia | `SUB-01 · Implementar el controlador de autenticación (backend)` |
+| `TEC-nn` | Tarea técnica / infraestructura | `TEC-05 · Configurar staging con despliegue desde CI` |
+| `QA-nn` | Tarea de pruebas | `QA-01 · Ejecutar pruebas de seguridad de identidad` |
+| `SEG-nn` | Tarea de seguridad y privacidad | `SEG-02 · Elaborar la evaluación de impacto (DPIA) biométrica` |
+| `SPIKE` | Investigación acotada (con su ADR) | `SPIKE · ADR-0004 Definir la fuente de verdad de la matrícula` |
+| `BUG-nn` | Error | `BUG-01 · Login responde 500 cuando Redis no está disponible` |
+| `DOC-nn` | Tarea documental (épica VID-13) | `DOC-03 · Elaborar anexos de técnicas e instrumentos de investigación` |
+| `SCRUM` | Ceremonia (épica VID-50) | `SCRUM · Sprint Planning – Sprint 3` |
+| `Mn` / `DOC` / `QA` / `SEG` / `SCRUM` | Épicas | `M6 · Cámaras de aula y check-in pasivo` |
+
+**Reglas:**
+- `HU-01..HU-25` conservan la numeración del catálogo académico de Jira (RF/CU). Las historias nuevas continúan la serie: `HU-26..HU-42` (VID-56, 57, 65..76, 82, 93..96). La clave `VID-n` sigue siendo el identificador único (§1 de `trazabilidad-jira-specs.md`).
+- Cada sprint tiene tres ceremonias (`Sprint Planning`, `Dailies`, `Sprint Review y Retrospectiva`) y sus historias se relacionan con sus tareas mediante enlaces *Relates* (dependencias de orden: *Blocks*).
+- Renombrar no cambia la clave, el historial ni los enlaces.
+
+## 20. Convenciones GitHub ↔ Jira
 
 - Ramas: `feature/VID-n-descripcion-corta`, `fix/VID-n-…`, `docs/VID-n-…`.
 - Commits: `tipo(scope): descripción (VID-n)` (convención ya usada en el repo).
 - PR: título con `VID-n`; descripción con criterios cubiertos y evidencia de pruebas.
 - Cada PR se enlaza en el issue (hecho para VID-55 → PR #1 y VID-56 → PR #2).
 
-## 20. Enlaces
+## 21. Enlaces
 
 - Tablero: https://douglasriosvalencia.atlassian.net/jira/software/c/projects/VID/boards/2
 - PR #1: https://github.com/Yehiron/VisionID/pull/1 · PR #2: https://github.com/Yehiron/VisionID/pull/2
@@ -298,4 +322,5 @@ Mapeo con el flujo actual: *Tareas por hacer* = Backlog/Ready, *En curso* = In P
 - **Alineaciones aprobadas:** descripciones de VID-14, 16, 18, 31 y 35 reescritas conservando la trazabilidad RF/CU/RN; títulos renombrados en VID-14, 18 y 31; etiqueta `requiere-alineacion-spec` sustituida por `alineada-contratos`.
 - **Enlaces:** 43 dependencias *Blocks*; 2 enlaces web a PR.
 - **Sprints:** objetivo del Sprint 2 actualizado (nombre y fechas intactos); VID-84 añadido; Sprints 3, 4 y 5 creados sin fechas; VID-14 pasó del backlog del Sprint 2 al Sprint 3.
+- **Organización por sprint (segunda pasada):** todos los issues renombrados al formato `CÓDIGO · Verbo` (§19); épicas transversales renombradas (`DOC`, `SCRUM`, `QA`, `SEG`; VID-61 acortada); 12 ceremonias creadas (VID-97..108) en los Sprints 2–5; 21 enlaces *Relates* entre historias y sus tareas, spikes y pruebas (p. ej. VID-2 ↔ 7, 8, 55, 58, 84; VID-56/57 ↔ 58; VID-65 ↔ 18, 66, 67).
 - **No se borró** ningún issue, comentario ni historial, ni se movió ningún issue a *Finalizada*.

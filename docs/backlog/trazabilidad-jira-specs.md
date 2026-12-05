@@ -7,6 +7,28 @@ Hay **dos catálogos de historias con los mismos códigos y distinto significado
 
 **Decisión propuesta:** la **clave de Jira (`VID-n`) es el identificador único**. En commits, PR y documentos se cita `VID-n`; la spec 02 se cita como `spec02/HU-xx`. Los códigos HU de Jira quedan como referencia a los documentos académicos (RF/CU).
 
+**Títulos (2026-12-05):** todos los issues usan el formato `CÓDIGO · Verbo + objeto` (detalle en `JIRA_VISIONID_REPORT.md` §19). El catálogo HU de Jira se amplió de forma correlativa: HU-01..HU-25 conservan su significado académico y las historias nuevas son HU-26..HU-42. Prefijos de los demás tipos: `SUB`, `TEC`, `QA`, `SEG`, `SPIKE` (con su ADR), `BUG`, `DOC`, `SCRUM`.
+
+| Código Jira nuevo | Clave | Equivalente spec 02 |
+|---|---|---|
+| HU-26 Recuperar contraseña | VID-56 | — |
+| HU-27 Ver y cerrar mis sesiones | VID-57 | — |
+| HU-28 Autorregistro con ficha válida | VID-65 | spec02/HU-01 |
+| HU-29 Completar perfil por etapas | VID-66 | spec02/HU-02 |
+| HU-30 Validar aprendices de mis fichas | VID-67 | spec02/HU-04, HU-05 |
+| HU-31 Iniciar y cerrar la sesión de formación | VID-69 | spec02/HU-08 |
+| HU-32 Calcular el estado de asistencia | VID-70 | spec02/HU-11, HU-13 |
+| HU-33 Registrar incidencias de horario | VID-71 | spec02/HU-21 |
+| HU-34 Apelar una ausencia o justificación | VID-72 | spec02/HU-17 |
+| HU-35 Avisar sesión no iniciada | VID-74 | spec02/HU-12 |
+| HU-36 Bandeja de notificaciones | VID-75 | — (plan.md §3.9) |
+| HU-37 Mensajes a fichas autorizadas | VID-76 | spec02/HU-19 |
+| HU-38 Resolver pendientes (panel instructor) | VID-82 | spec02/HU-10, HU-27, HU-29 |
+| HU-39 Avisos push con acuse | VID-93 | — (spec 11) |
+| HU-40 Consultar a SARA | VID-94 | spec02/HU-23 |
+| HU-41 Streaming autorizado de cámaras | VID-95 | spec02/HU-25 |
+| HU-42 Alertas en zona restringida | VID-96 | spec02/HU-26 |
+
 ## 2. Épicas de Jira frente al roadmap
 | Épica Jira | Roadmap (doc 00) | Specs | Estado |
 |---|---|---|---|
