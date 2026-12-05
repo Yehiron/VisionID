@@ -79,3 +79,49 @@ class ThrottlePolicy:
             return self.cooldown_seconds
         steps = failures - self.escalation_threshold + 1
         return min(self.cooldown_seconds * (1 << steps), self.max_cooldown_seconds)
+
+
+# ------------------------------------------------------------ contraseñas
+MIN_PASSWORD_LENGTH = 12
+MAX_PASSWORD_LENGTH = 256
+
+
+class PasswordRule(StrEnum):
+    TOO_SHORT = "too_short"
+    TOO_LONG = "too_long"
+    CONTAINS_EMAIL = "contains_email"
+    REPEATED_CHARACTER = "repeated_character"
+
+
+def password_violations(password: str, email: str) -> tuple[PasswordRule, ...]:
+    """Política de contraseña alineada con NIST SP 800-63B.
+
+    Prioriza la longitud sobre la complejidad forzada (sin exigir símbolos ni
+    rotación periódica) y rechaza lo obviamente débil. Devuelve las reglas
+    incumplidas, nunca la contraseña.
+    """
+    violations: list[PasswordRule] = []
+    if len(password) < MIN_PASSWORD_LENGTH:
+        violations.append(PasswordRule.TOO_SHORT)
+    if len(password) > MAX_PASSWORD_LENGTH:
+        violations.append(PasswordRule.TOO_LONG)
+    local_part = normalize_email(email).split("@", 1)[0]
+    if len(local_part) >= 4 and local_part in password.lower():
+        violations.append(PasswordRule.CONTAINS_EMAIL)
+    if password and len(set(password)) == 1:
+        violations.append(PasswordRule.REPEATED_CHARACTER)
+    return tuple(violations)
+
+
+@dataclass(frozen=True)
+class PasswordResetToken:
+    """Token de recuperación. Solo se persiste el hash; el valor viaja una vez por correo."""
+
+    id: UUID
+    user_id: UUID
+    created_at: datetime
+    expires_at: datetime
+    used_at: datetime | None = None
+
+    def is_usable(self, now: datetime) -> bool:
+        return self.used_at is None and now < self.expires_at

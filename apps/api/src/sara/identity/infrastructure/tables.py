@@ -123,3 +123,17 @@ role_grants = Table(
     UniqueConstraint("user_id", "role_key", "scope_type", "scope_id"),
     schema="identity",
 )
+
+password_reset_tokens = Table(
+    "password_reset_tokens",
+    metadata,
+    Column("id", Uuid, primary_key=True),
+    Column("user_id", Uuid, ForeignKey("identity.users.id", ondelete="CASCADE"), nullable=False),
+    # Solo el SHA-256 del token; el valor en claro existe únicamente en el correo enviado.
+    Column("token_hash", String(64), nullable=False, unique=True),
+    Column("created_at", DateTime(timezone=True), nullable=False),
+    Column("expires_at", DateTime(timezone=True), nullable=False),
+    Column("used_at", DateTime(timezone=True), nullable=True),
+    Index(None, "user_id"),
+    schema="identity",
+)

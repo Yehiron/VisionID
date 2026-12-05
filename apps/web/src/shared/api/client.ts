@@ -10,6 +10,8 @@ export interface Problem {
   title: string;
   status: number;
   detail?: string;
+  /** Códigos de regla incumplida en la política de contraseña (nunca la contraseña). */
+  violations?: string[];
 }
 
 export class ApiError extends Error {

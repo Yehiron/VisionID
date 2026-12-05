@@ -6,7 +6,7 @@ from uuid import UUID
 
 from sqlalchemy import Connection
 
-from sara.identity.domain.model import AuthSession, User
+from sara.identity.domain.model import AuthSession, PasswordResetToken, User
 from sara.shared.authz.domain import Grant
 
 
@@ -27,6 +27,21 @@ class SessionRepository(Protocol):
     def get_by_token_hash(self, conn: Connection, token_hash: str) -> AuthSession | None: ...
     def touch(self, conn: Connection, session_id: UUID, seen_at: datetime) -> None: ...
     def revoke(self, conn: Connection, session_id: UUID, revoked_at: datetime) -> None: ...
+    def revoke_all_for_user(self, conn: Connection, user_id: UUID, revoked_at: datetime) -> int:
+        """Revoca todas las sesiones activas del usuario y devuelve cuántas eran."""
+        ...
+
+
+class ResetTokenRepository(Protocol):
+    def add(self, conn: Connection, token: PasswordResetToken, token_hash: str) -> None: ...
+    def get_for_update(self, conn: Connection, token_hash: str) -> PasswordResetToken | None:
+        """Obtiene el token bloqueando la fila: dos confirmaciones simultáneas no lo reutilizan."""
+        ...
+
+    def mark_used(self, conn: Connection, token_id: UUID, used_at: datetime) -> None: ...
+    def invalidate_pending(self, conn: Connection, user_id: UUID, at: datetime) -> None:
+        """Marca como usados los tokens aún vigentes del usuario."""
+        ...
 
 
 class GrantRepository(Protocol):

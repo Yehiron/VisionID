@@ -40,6 +40,18 @@ class Settings(BaseSettings):
     argon2_memory_cost_kib: int = Field(default=65536, ge=8)
     argon2_parallelism: int = Field(default=4, ge=1)
 
+    # Recuperación de contraseña (VID-56).
+    password_reset_ttl_minutes: int = Field(default=30, ge=5, le=120)
+    public_web_url: str = "http://localhost:5173"
+
+    # Correo saliente. En desarrollo apunta a Mailpit.
+    smtp_host: str = "localhost"
+    smtp_port: int = Field(default=1025, ge=1, le=65535)
+    smtp_from: str = "SARA <no-responder@sara.local>"
+    smtp_starttls: bool = False
+    smtp_username: str | None = None
+    smtp_password: SecretStr | None = None
+
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
 
     @model_validator(mode="after")
@@ -50,6 +62,8 @@ class Settings(BaseSettings):
             raise ValueError("login_escalation_threshold debe ser ≥ login_cooldown_threshold")
         if self.env in ("staging", "prod") and not self.cookie_secure:
             raise ValueError("cookie_secure es obligatorio en staging y producción")
+        if self.env in ("staging", "prod") and not self.public_web_url.startswith("https://"):
+            raise ValueError("public_web_url debe usar https en staging y producción")
         return self
 
     @property

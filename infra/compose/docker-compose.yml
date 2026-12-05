@@ -9,6 +9,9 @@ x-api-env: &api-env
   SARA_SECRET_KEY: ${SARA_SECRET_KEY:?define SARA_SECRET_KEY en .env}
   SARA_COOKIE_SECURE: "false"
   SARA_ALLOWED_ORIGINS: '["http://localhost:5173"]'
+  SARA_PUBLIC_WEB_URL: http://localhost:5173
+  SARA_SMTP_HOST: mailpit
+  SARA_SMTP_PORT: "1025"
 
 services:
   postgres:

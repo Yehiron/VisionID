@@ -17,3 +17,15 @@ export const login = (email: string, password: string) =>
   });
 
 export const logout = () => apiFetch<undefined>("/api/v1/auth/logout", { method: "POST" });
+
+export const requestPasswordReset = (email: string) =>
+  apiFetch<{ detail: string }>("/api/v1/auth/password-reset", {
+    method: "POST",
+    body: JSON.stringify({ email }),
+  });
+
+export const confirmPasswordReset = (token: string, newPassword: string) =>
+  apiFetch<undefined>("/api/v1/auth/password-reset/confirm", {
+    method: "POST",
+    body: JSON.stringify({ token, new_password: newPassword }),
+  });
