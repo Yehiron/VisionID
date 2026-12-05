@@ -6,15 +6,20 @@ Arranque:
 """
 
 import os
+from collections.abc import Mapping
 from functools import cache
+from typing import TYPE_CHECKING, Any
 
 from celery import Celery
 
+from sara.identity.application.password_reset import RESET_REQUESTED
 from sara.shared.clock import SystemClock
 from sara.shared.config import Settings
-from sara.shared.db import create_db_engine
 from sara.shared.logging import configure_logging
 from sara.shared.outbox import HandlerRegistry, OutboxRelay
+
+if TYPE_CHECKING:
+    from sara.container import Container
 
 RELAY_INTERVAL_SECONDS = 5.0
 
@@ -52,14 +57,24 @@ def _configure(sender: Celery, **_: object) -> None:
     configure_logging(os.environ.get("SARA_LOG_LEVEL", "INFO"))
 
 
-# Los manejadores de eventos de dominio se registrarán aquí en sprints siguientes.
+@cache
+def _container() -> "Container":
+    from sara.container import build_container
+
+    return build_container(_settings())
+
+
+def _send_password_reset(message: Mapping[str, Any]) -> None:
+    _container().password_reset.send_reset_email(message)
+
+
 registry = HandlerRegistry()
+registry.register(RESET_REQUESTED, _send_password_reset)
 
 
 @cache
 def _relay() -> OutboxRelay:
-    engine = create_db_engine(_settings().database_url.get_secret_value())
-    return OutboxRelay(engine, registry, SystemClock())
+    return OutboxRelay(_container().engine, registry, SystemClock())
 
 
 @app.task(name="sara.outbox.relay")

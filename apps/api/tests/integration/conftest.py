@@ -12,6 +12,7 @@ from sara.container import Container, build_container
 from sara.identity.infrastructure.security import Argon2PasswordHasher
 from sara.identity.infrastructure.tables import local_credentials, role_grants, users
 from sara.main import create_app
+from sara.shared.email import InMemoryEmailSender
 from sara.shared.ids import uuid7
 from sara.shared.tables import organizations
 from tests.conftest import make_settings
@@ -82,9 +83,16 @@ def create_user(
 
 
 @pytest.fixture
-def container(engine: Engine, integration_urls: tuple[str, str]) -> Iterator[Container]:
+def mailbox() -> InMemoryEmailSender:
+    return InMemoryEmailSender()
+
+
+@pytest.fixture
+def container(
+    engine: Engine, integration_urls: tuple[str, str], mailbox: InMemoryEmailSender
+) -> Iterator[Container]:
     settings = make_settings(database_url=integration_urls[0], redis_url=integration_urls[1])
-    c = build_container(settings, engine=engine)
+    c = build_container(settings, engine=engine, email_sender=mailbox)
     c.redis.flushdb()
     yield c
     c.redis.flushdb()

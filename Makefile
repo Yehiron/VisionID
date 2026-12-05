@@ -31,7 +31,7 @@ test-web:
 	cd apps/web && npm test
 
 check:         ## Lint, tipos y fronteras (igual que CI)
-	cd apps/api && uv run ruff format --check . && uv run ruff check . && uv run mypy && uv run lint-imports
+	cd apps/api && uv run ruff format --check . && uv run ruff check . && uv run mypy && PYTHONPATH=src uv run lint-imports
 	cd apps/web && npm run lint && npm run typecheck
 
 logs:

@@ -5,10 +5,11 @@ from uuid import UUID
 
 from sqlalchemy import Connection, RowMapping, and_, func, or_, select
 
-from sara.identity.domain.model import AuthSession, User, UserStatus
+from sara.identity.domain.model import AuthSession, PasswordResetToken, User, UserStatus
 from sara.identity.infrastructure.tables import (
     auth_sessions,
     local_credentials,
+    password_reset_tokens,
     role_grants,
     role_permissions,
     users,
@@ -96,6 +97,65 @@ class SqlSessionRepository:
             auth_sessions.update()
             .where(auth_sessions.c.id == session_id, auth_sessions.c.revoked_at.is_(None))
             .values(revoked_at=revoked_at)
+        )
+
+    def revoke_all_for_user(self, conn: Connection, user_id: UUID, revoked_at: datetime) -> int:
+        result = conn.execute(
+            auth_sessions.update()
+            .where(auth_sessions.c.user_id == user_id, auth_sessions.c.revoked_at.is_(None))
+            .values(revoked_at=revoked_at)
+        )
+        return result.rowcount
+
+
+class SqlResetTokenRepository:
+    def add(self, conn: Connection, token: PasswordResetToken, token_hash: str) -> None:
+        conn.execute(
+            password_reset_tokens.insert().values(
+                id=token.id,
+                user_id=token.user_id,
+                token_hash=token_hash,
+                created_at=token.created_at,
+                expires_at=token.expires_at,
+                used_at=token.used_at,
+            )
+        )
+
+    def get_for_update(self, conn: Connection, token_hash: str) -> PasswordResetToken | None:
+        row = (
+            conn.execute(
+                select(password_reset_tokens)
+                .where(password_reset_tokens.c.token_hash == token_hash)
+                .with_for_update()
+            )
+            .mappings()
+            .first()
+        )
+        if row is None:
+            return None
+        return PasswordResetToken(
+            id=row["id"],
+            user_id=row["user_id"],
+            created_at=row["created_at"],
+            expires_at=row["expires_at"],
+            used_at=row["used_at"],
+        )
+
+    def mark_used(self, conn: Connection, token_id: UUID, used_at: datetime) -> None:
+        conn.execute(
+            password_reset_tokens.update()
+            .where(password_reset_tokens.c.id == token_id)
+            .values(used_at=used_at)
+        )
+
+    def invalidate_pending(self, conn: Connection, user_id: UUID, at: datetime) -> None:
+        conn.execute(
+            password_reset_tokens.update()
+            .where(
+                password_reset_tokens.c.user_id == user_id,
+                password_reset_tokens.c.used_at.is_(None),
+            )
+            .values(used_at=at)
         )
 
 

@@ -73,3 +73,24 @@ class TooManyAttemptsError(AppError):
 
     def headers(self) -> dict[str, str]:
         return {"Retry-After": str(self.retry_after_seconds)}
+
+
+class InvalidResetTokenError(AppError):
+    status = 400
+    slug = "invalid-reset-token"
+    title = "El enlace de recuperación no es válido o ya venció. Solicita uno nuevo"
+
+
+class WeakPasswordError(AppError):
+    status = 422
+    slug = "weak-password"
+    title = "La contraseña no cumple la política"
+
+    def __init__(self, violations: tuple[str, ...]) -> None:
+        super().__init__()
+        self.violations = violations
+
+    def to_problem(self, instance: str | None = None) -> dict[str, Any]:
+        problem = super().to_problem(instance)
+        problem["violations"] = list(self.violations)  # códigos de regla, nunca la contraseña
+        return problem

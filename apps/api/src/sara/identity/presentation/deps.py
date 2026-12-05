@@ -12,6 +12,7 @@ from urllib.parse import urlsplit
 
 from fastapi import Depends, Request
 
+from sara.identity.application.password_reset import PasswordResetService
 from sara.identity.application.services import AuthenticatedRequest, AuthService
 from sara.shared.authz.domain import AuthorizationDenied, ResourceScope, authorize
 from sara.shared.config import Settings
@@ -28,6 +29,7 @@ class AppContext(Protocol):
 
     settings: Settings
     auth: AuthService
+    password_reset: PasswordResetService
 
 
 ScopeResolver = Callable[[Request, AuthenticatedRequest], ResourceScope]

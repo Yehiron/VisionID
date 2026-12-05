@@ -27,6 +27,26 @@ class LoginIn(BaseModel):
     password: str = Field(min_length=1, max_length=256)
 
 
+class PasswordResetIn(BaseModel):
+    # Igual que en el login: sin validar formato, para responder siempre lo mismo.
+    email: str = Field(min_length=1, max_length=254)
+
+
+class PasswordResetConfirmIn(BaseModel):
+    token: str = Field(min_length=1, max_length=128)
+    new_password: str = Field(min_length=1, max_length=512)
+
+
+class AcceptedOut(BaseModel):
+    detail: str
+
+
+RESET_ACCEPTED = (
+    "Si el correo corresponde a una cuenta activa, enviaremos un enlace para "
+    "restablecer la contraseña. Revisa tu bandeja de entrada y la carpeta de spam."
+)
+
+
 class CsrfOut(BaseModel):
     csrf_token: str
 
@@ -108,6 +128,40 @@ def logout(request: Request, container: ContainerDep) -> Response:
     response = Response(status_code=status.HTTP_204_NO_CONTENT)
     response.delete_cookie(
         settings.session_cookie_name, path="/", secure=settings.cookie_secure, httponly=True
+    )
+    return response
+
+
+@router.post(
+    "/auth/password-reset",
+    status_code=status.HTTP_202_ACCEPTED,
+    dependencies=[Depends(public()), Depends(csrf_protect())],
+    responses={429: {}},
+)
+def request_password_reset(
+    body: PasswordResetIn, request: Request, container: ContainerDep
+) -> AcceptedOut:
+    container.password_reset.request_reset(body.email, _client_ip(request))
+    return AcceptedOut(detail=RESET_ACCEPTED)
+
+
+@router.post(
+    "/auth/password-reset/confirm",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[Depends(public()), Depends(csrf_protect())],
+    responses={400: {}, 422: {}, 429: {}},
+)
+def confirm_password_reset(
+    body: PasswordResetConfirmIn, request: Request, container: ContainerDep
+) -> Response:
+    container.password_reset.confirm_reset(body.token, body.new_password, _client_ip(request))
+    response = Response(status_code=status.HTTP_204_NO_CONTENT)
+    # Todas las sesiones quedaron revocadas, incluida la de este navegador si la había.
+    response.delete_cookie(
+        container.settings.session_cookie_name,
+        path="/",
+        secure=container.settings.cookie_secure,
+        httponly=True,
     )
     return response
 

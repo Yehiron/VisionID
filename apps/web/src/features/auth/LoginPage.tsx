@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useId, useState } from "react";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 
 import { ApiError } from "../../shared/api/client";
 import { login } from "./api";
@@ -77,6 +77,9 @@ export function LoginPage() {
           {mutation.isPending ? "Ingresando…" : "Ingresar"}
         </button>
       </form>
+      <p className="auth-links">
+        <Link to="/recuperar">¿Olvidaste tu contraseña?</Link>
+      </p>
     </main>
   );
 }

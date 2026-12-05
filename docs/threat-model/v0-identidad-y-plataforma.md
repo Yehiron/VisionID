@@ -1,7 +1,7 @@
 # Modelo de amenazas STRIDE v0 — Identidad y plataforma
 
 **Alcance:** lo implementado en la rama `sprint-1/fundaciones`: login local, sesión, CSRF, autorización RBAC+ABAC, auditoría, outbox/worker, logging y entorno Docker. **No cubre** biometría, cámaras, SARA ni PWA; cada uno tendrá su propio modelo antes de implementarse.
-**Fecha:** 2026-12-05 · **Estado:** v0, revisión obligatoria al cerrar cada hito (M1, M2, M5, M8).
+**Fecha:** 2026-12-05 (actualizado con VID-56) · **Estado:** v0, revisión obligatoria al cerrar cada hito (M1, M2, M5, M8).
 **Leyenda:** ✅ implementado y con prueba automatizada · 🟡 parcial · ⏳ pendiente (con hito).
 
 ## 1. Activos
@@ -30,14 +30,15 @@
 | Robo de cookie de sesión por XSS | Cookie `__Host-` HttpOnly, Secure, SameSite=Lax; CSP `default-src 'none'` en la API; lint web prohíbe `dangerouslySetInnerHTML` y `localStorage` | ✅ |
 | Fijación de sesión | Token nuevo de 256 bits en cada login; CSRF rotado en login | ✅ |
 | Reutilización de cookie tras logout | Sesión revocada en BD; prueba con la cookie conservada → 401 | ✅ |
-| Robo de credenciales de cuentas privilegiadas | MFA TOTP | ⏳ VID-14 (decisión C11) |
-| Recuperación de contraseña como vector | Token de un solo uso, hasheado, sin enumeración | ⏳ Sprint 2 |
+| Robo de credenciales de cuentas privilegiadas | MFA TOTP, obligatorio para superadmin, coordinación y vigilancia (plan.md) | ⏳ VID-14 (C11: decidir si también instructores) |
+| Recuperación de contraseña como vector | Respuesta 202 idéntica exista o no la cuenta; token de 256 bits generado por el worker (nunca en claro en BD ni outbox), solo hash, un solo uso, 30 min; enlace en el fragmento `#`; límite por correo e IP; revoca todas las sesiones | ✅ VID-56 |
 
 ### T — Manipulación
 | Amenaza | Control | Estado |
 |---|---|---|
 | CSRF | Double-submit cookie (SameSite=Strict) + cabecera `X-CSRF-Token` + verificación de `Origin`/`Referer`; prueba de arquitectura exige CSRF en toda ruta insegura | ✅ |
 | Alterar o borrar auditoría | Cadena de hash + trigger que bloquea UPDATE/DELETE/TRUNCATE; `verify_chain` detecta manipulación | ✅ |
+| Bombardeo de correos de recuperación a una víctima | 3 solicitudes por correo y ventana; luego espera creciente | ✅ VID-56 |
 | Inyección SQL | SQLAlchemy Core con parámetros; sin SQL concatenado | ✅ |
 | Asignación masiva (campos extra en el body) | Modelos Pydantic explícitos | ✅ |
 | Dependencias comprometidas | `uv.lock` / `package-lock.json`, `pip-audit`, `npm audit` en CI | ✅ 0 vulnerabilidades (2026-12-05: CI detectó `cross-spawn` crítico en dev; corregido con `npm audit fix`) |
@@ -51,7 +52,7 @@
 ### I — Divulgación de información
 | Amenaza | Control | Estado |
 |---|---|---|
-| Contraseñas o tokens en logs | Redacción obligatoria por claves y patrones; prueba que busca la contraseña y el token en los logs capturados | ✅ |
+| Contraseñas o tokens en logs | Redacción obligatoria por claves y patrones; pruebas que buscan contraseña, token de sesión y token de recuperación en los logs; verificado también en los logs reales de Docker (API y worker) | ✅ |
 | Eco del input en errores de validación | Los errores 422 nunca devuelven lo enviado (RFC 9457) | ✅ |
 | Acceso horizontal entre organizaciones (IDOR) | ABAC por `organization_id` resuelto desde la ruta; prueba 403 contra otra organización | ✅ |
 | Datos personales en auditoría | Contexto redactado; sin correos en claro (prueba) | ✅ |

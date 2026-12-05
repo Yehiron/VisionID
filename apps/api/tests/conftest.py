@@ -77,6 +77,7 @@ def migrated_engine(integration_urls: tuple[str, str]) -> Iterator[Engine]:
 
 TRUNCATE_TABLES = (
     "identity.role_grants",
+    "identity.password_reset_tokens",
     "identity.auth_sessions",
     "identity.local_credentials",
     "identity.users",

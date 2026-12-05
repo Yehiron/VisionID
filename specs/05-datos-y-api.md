@@ -16,6 +16,23 @@
 `excuses(id, attendance_id, text, status, submitted_at, decided_by, decided_at)`
 `evidence_files(id, object_key, mime, checksum, retention_until)`
 `appeals`, `alerts`, `alert_rules`, `notifications`, `messages`, `message_recipients`, `audit_events`, `outbox`.
+## Implementado (contrato vigente)
+Prefijo `/api/v1`. Sesión por cookie `__Host-sara_session` (ADR-0002); toda ruta POST/PUT/PATCH/DELETE exige `X-CSRF-Token` y `Origin` propio. Errores RFC 9457 (`application/problem+json`).
+
+| Método y ruta | Política | Respuestas | Historia |
+|---|---|---|---|
+| `GET /auth/csrf` | pública | 200 | VID-2 |
+| `POST /auth/login` | pública + CSRF | 200 · 401 neutral · 429 + `Retry-After` | VID-2 |
+| `POST /auth/logout` | pública + CSRF | 204 | VID-15 |
+| `POST /auth/password-reset` | pública + CSRF | 202 neutral (exista o no la cuenta) · 429 | VID-56 |
+| `POST /auth/password-reset/confirm` | pública + CSRF | 204 (revoca todas las sesiones) · 400 enlace inválido/vencido · 422 `violations[]` · 429 | VID-56 |
+| `GET /me` | `identity.self.read` | 200 · 401 · 403 | VID-2 |
+| `GET /organizations/{id}/audit-events` | `platform.audit.read` (alcance: organización de la ruta) | 200 · 403 | VID-16 |
+
+**Entidades implementadas:** `platform.organizations`, `platform.audit_events` (append-only, cadena de hash), `platform.outbox`, `identity.users`, `identity.local_credentials`, `identity.auth_sessions` (solo hash del token), `identity.roles`, `identity.permissions`, `identity.role_permissions`, `identity.role_grants` (alcance plataforma/organización/sede/ficha), `identity.password_reset_tokens` (solo hash, un solo uso, 30 min).
+
+**Recuperación de contraseña (VID-56):** el enlace lleva el token en el fragmento (`/restablecer#token=…`), nunca en la query. El token lo genera el worker al procesar el evento `identity.password_reset_requested` del outbox, de modo que no existe en claro en ninguna tabla. Política de contraseña: mínimo 12 caracteres, sin incluir el correo, sin un único carácter repetido (NIST SP 800-63B).
+
 ## API orientativa
 - `POST /auth/register/apprentice`, `POST /auth/login`, `POST /auth/verify-email`
 - `GET /me`, `PATCH /me/profile`, `GET /me/profile-completeness`
@@ -32,4 +49,4 @@
 - `POST /messages`, `GET /notifications`, `PATCH /notifications/{id}/read`
 - `GET /admin/audit`, `PATCH /admin/users/{id}/permissions`
 ## Normas API
-OpenAPI contract-first; UUIDs; cursor pagination; UTC DB with America/Bogota for display; RFC7807 errors; row-level authorization; optimistic versioning for reviews; CSRF protection if cookies; never put tokens in query strings.
+OpenAPI contract-first; UUIDs; cursor pagination; UTC DB with America/Bogota for display; RFC 9457 errors (sucesor de RFC 7807); row-level authorization; optimistic versioning for reviews; CSRF protection if cookies; never put tokens in query strings.
