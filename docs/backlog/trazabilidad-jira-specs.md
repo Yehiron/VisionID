@@ -23,10 +23,10 @@ Hay **dos catálogos de historias con los mismos códigos y distinto significado
 
 `CLAUDE.md` (v2.0) exige que SARA, PWA y alertas, el centro de mando y las cámaras **no sean opcionales**; el tablero no los tenía; desde el 2026-12-05 están como épicas VID-59 a VID-62 (etiqueta `alcance-v2`).
 
-## 3. Historias de Jira que contradicen contratos aprobados
-No se reescribieron: cada una tiene en Jira un comentario con los criterios corregidos y la etiqueta `requiere-alineacion-spec` (VID-29, compatible, lleva `alineada-spec-14`), para que el equipo apruebe el cambio. Al aprobarse, se reescribe la descripción y se quita la etiqueta.
+## 3. Historias de Jira que contradecían contratos aprobados
+**Resuelto el 2026-12-05:** el responsable del proyecto aprobó las correcciones. Las descripciones de VID-23 a VID-29 se reescribieron conservando su trazabilidad (RF/CU/RN), llevan la etiqueta `alineada-spec-14` y cuelgan de su épica destino: VID-23, VID-24 y VID-26 en VID-10 (M3); VID-25, VID-27, VID-28 y VID-29 en VID-59 (M6). Títulos renombrados: VID-23 "Enrolar mi rostro con captura guiada", VID-24 "Invitación masiva a enrolarse", VID-25 "Identificar aprendices al entrar al aula (conjunto cerrado)", VID-26 "Prueba de vida en enrolamiento y verificación de contingencia", VID-27 "Configurar umbral y modo de reconocimiento por ambiente". La tabla conserva el texto original como registro.
 
-| Historia | Texto actual | Contrato que incumple | Corrección propuesta |
+| Historia | Texto original | Contrato que incumple | Corrección propuesta |
 |---|---|---|---|
 | **VID-28** HU-15 Sesión con asistencia automática | "Al cierre, los no registrados quedan **Ausente**" | CLAUDE.md: la pérdida visual nunca genera ausencia · spec 14 §flujo 7 | Al cierre quedan `AUSENCIA_PROVISIONAL`; el instructor revisa y confirma. La confirmación automática de presencia solo existe en modo AUTOMÁTICO. |
 | **VID-25** HU-12 Identificar rostro en tiempo real | Aprendices "**frente a la cámara**"; rostro no registrado → "**desconocido**" | Check-in pasivo (nadie se acerca a una cámara) · spec 14: desconocidos no se identifican ni se almacenan; galería = solo la ficha de la sesión | Identificación 1:N de conjunto cerrado con las cámaras del aula mientras los aprendices entran; los de fuera de la ficha cuentan solo como "persona no identificada". |
