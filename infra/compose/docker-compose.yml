@@ -1,0 +1,85 @@
+# Entorno de desarrollo local de SARA. Solo datos ficticios.
+# Uso:  docker compose -f infra/compose/docker-compose.yml --env-file .env up -d
+name: sara
+
+x-api-env: &api-env
+  SARA_ENV: dev
+  SARA_DATABASE_URL: postgresql+psycopg://sara:${POSTGRES_PASSWORD:?define POSTGRES_PASSWORD en .env}@postgres:5432/sara
+  SARA_REDIS_URL: redis://redis:6379/0
+  SARA_SECRET_KEY: ${SARA_SECRET_KEY:?define SARA_SECRET_KEY en .env}
+  SARA_COOKIE_SECURE: "false"
+  SARA_ALLOWED_ORIGINS: '["http://localhost:5173"]'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: sara
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?define POSTGRES_PASSWORD en .env}
+      POSTGRES_DB: sara
+    ports: ["127.0.0.1:${SARA_PG_PORT:-5433}:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sara -d sara"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports: ["127.0.0.1:${SARA_REDIS_PORT:-6380}:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+  minio:
+    image: minio/minio:RELEASE.2025-04-22T22-12-26Z
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: sara
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?define MINIO_ROOT_PASSWORD en .env}
+    ports: ["127.0.0.1:9000:9000", "127.0.0.1:9001:9001"]
+    volumes: [miniodata:/data]
+
+  mailpit:
+    image: axllent/mailpit:v1.21
+    ports: ["127.0.0.1:8025:8025", "127.0.0.1:1025:1025"]
+
+  migrate:
+    build: ../../apps/api
+    environment: *api-env
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    build: ../../apps/api
+    environment: *api-env
+    ports: ["127.0.0.1:${SARA_API_PORT:-8001}:8000"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  worker:
+    build: ../../apps/api
+    environment: *api-env
+    command: ["celery", "-A", "sara.worker", "worker", "--loglevel=INFO", "--beat", "--schedule", "/tmp/celerybeat-schedule"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  web:
+    image: node:22-alpine
+    working_dir: /app
+    command: ["sh", "-c", "npm ci && npm run dev -- --host 0.0.0.0"]
+    environment:
+      SARA_API_PROXY: http://api:8000
+    ports: ["127.0.0.1:5173:5173"]
+    volumes: ["../../apps/web:/app", "webmodules:/app/node_modules"]
+    depends_on: [api]
+
+volumes:
+  pgdata:
+  miniodata:
+  webmodules:
