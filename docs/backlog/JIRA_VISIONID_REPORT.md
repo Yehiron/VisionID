@@ -14,7 +14,7 @@
 |---|---|---|
 | 62 issues, 9 épicas; 4 épicas de alcance v2.0 (VID-59..62) sin historias | El roadmap obligatorio (SARA, PWA, cámaras, centro de mando) no tenía backlog | Se crearon historias/spikes bajo cada épica |
 | Historias VID-23..29 contradecían la spec 14 (PAD en aula, "Ausente" al cierre, admin con fotos) | Riesgo de implementar algo prohibido por los contratos | Corregidas con aprobación del responsable (etiqueta `alineada-spec-14`) |
-| VID-14, 16, 18, 31, 35 con criterios que chocan con contratos | Mismo riesgo | Comentario de alineación + etiqueta `requiere-alineacion-spec` (pendientes de aprobación; descripciones **no** cambiadas) |
+| VID-14, 16, 18, 31, 35 con criterios que chocan con contratos | Mismo riesgo | Corregidas el 2026-12-05 tras aprobación del responsable (etiqueta `alineada-contratos`) |
 | Sin componentes, versiones, filtros guardados ni dashboard | No hay forma de ver releases ni salud del proyecto | Versiones simuladas con etiquetas `release-x.y`; resto documentado como acción de administrador (§15) |
 | Sin story points en ninguna historia | Imposible planificar por capacidad | Story points preliminares en las historias planificadas |
 | Sin dependencias entre issues | Ruta crítica invisible | 43 enlaces *Blocks* |
@@ -75,7 +75,7 @@ Jerarquía: **Épica → Historia/Tarea/Spike/Error → Subtarea**. Cada issue n
 Historias existentes con SP cargado: VID-14 (5), VID-16 (5), VID-18 (5), VID-19 (3), VID-21 (5), VID-22 (5), VID-56 (5), VID-57 (3).
 
 **Historias existentes corregidas (aprobadas):** VID-23..29 (ver `docs/backlog/trazabilidad-jira-specs.md` §3).
-**Historias con alineación pendiente de aprobación:** VID-14 (MFA: ¿instructores?), VID-16 ("siguiente ingreso" → efecto inmediato), VID-18 (altas institucionales vs autorregistro), VID-31 (justificación no borra ausencia), VID-35 (notificar al confirmar, no al cierre).
+**Historias alineadas con los contratos (aprobadas 2026-12-05, etiqueta `alineada-contratos`):** VID-14 (MFA TOTP para superadmin, coordinación y vigilancia; instructores según C11), VID-16 (efecto inmediato al asignar o retirar roles), VID-18 (solo altas institucionales; los aprendices se autorregistran), VID-31 (la justificación conserva la ausencia como `AUSENCIA_JUSTIFICADA`), VID-35 (aviso al confirmar la ausencia, nunca por `AUSENCIA_PROVISIONAL`).
 
 ## 5. Tareas, spikes y errores
 
@@ -244,7 +244,7 @@ Mapeo con el flujo actual: *Tareas por hacer* = Backlog/Ready, *En curso* = In P
 
 1. Fusionar PR #1 y #2 tras revisión humana y CI verde; luego pasar VID-2..8, 15, 55 y 56 a *Finalizada*.
 2. Responder las decisiones pendientes: **C11** (MFA para instructores), **referencia de ADR-0003**, **RN-11**, **SMTP de producción**.
-3. Aprobar o ajustar las cinco alineaciones pendientes (VID-14, 16, 18, 31, 35).
+3. ~~Aprobar las cinco alineaciones pendientes~~ — aprobadas y aplicadas el 2026-12-05 (VID-14, 16, 18, 31, 35).
 4. Registrar las ceremonias del Sprint 1 (VID-52..54) con su evidencia real o cerrarlas como "No realizado"; para próximos sprints usar actas en Confluence/`docs/` en lugar de tareas.
 5. Unificar etiquetas: `seguridad`→`security`, `documentacion`→`documentation`, `datos-personales`→`biometric-data`/`privacy`, `Riesgo-Alto`→`critical`. Hacerlo de forma masiva solo con aprobación.
 6. Asignar responsables a los 35 issues sin asignar durante la planning del Sprint 3 (no se asignaron para no inventar responsables).
@@ -295,6 +295,7 @@ Mapeo con el flujo actual: *Tareas por hacer* = Backlog/Ready, *En curso* = In P
 - **Creados:** VID-63 (épica) y VID-64..96 (33 issues).
 - **Editados:** VID-51 (renombrada y descrita); etiquetas `mvp`/`release-x.y`/temáticas en VID-2..8, 14..37, 55..58 (conservando las existentes); story points en 14 historias.
 - **Comentarios:** alineación en VID-14, 16, 18, 31, 35; evidencia parcial en VID-16 y VID-17.
+- **Alineaciones aprobadas:** descripciones de VID-14, 16, 18, 31 y 35 reescritas conservando la trazabilidad RF/CU/RN; títulos renombrados en VID-14, 18 y 31; etiqueta `requiere-alineacion-spec` sustituida por `alineada-contratos`.
 - **Enlaces:** 43 dependencias *Blocks*; 2 enlaces web a PR.
 - **Sprints:** objetivo del Sprint 2 actualizado (nombre y fechas intactos); VID-84 añadido; Sprints 3, 4 y 5 creados sin fechas; VID-14 pasó del backlog del Sprint 2 al Sprint 3.
 - **No se borró** ningún issue, comentario ni historial, ni se movió ningún issue a *Finalizada*.

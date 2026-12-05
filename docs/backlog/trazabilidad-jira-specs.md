@@ -36,6 +36,17 @@ Hay **dos catálogos de historias con los mismos códigos y distinto significado
 | **VID-23** HU-10 Registrar rostro | "Carga una imagen válida" | spec02 HU-03: captura guiada con varias vistas y PAD; **no bloquea la activación de la cuenta** | Captura guiada desde el teléfono, varias vistas, calidad + PAD; el fallo es recuperable y no bloquea la cuenta. |
 | VID-29 HU-16 Operar sin conexión | El marcaje se guarda localmente | Compatible: el edge acumula observaciones con `idempotency_key` | Solo precisar que el almacenamiento local es el gateway edge (sin imágenes) y que la sincronización es idempotente. |
 
+## 3b. Segunda alineación (aprobada el 2026-12-05)
+| Historia | Texto original | Contrato | Corrección aplicada |
+|---|---|---|---|
+| VID-14 HU-02 | "Como administrador… OTP" | `plan.md`: MFA obligatorio para superadmin, coordinación y vigilancia | TOTP para roles privilegiados con códigos de recuperación; instructores según C11 |
+| VID-16 HU-04 | Rol visible "en su siguiente ingreso" | Permisos recargados en cada petición | Efecto inmediato, auditado; último superadmin protegido |
+| VID-18 HU-05 | Administrador registra aprendices, instructores y coordinadores | CLAUDE.md: Bienestar/Coordinación gestiona altas institucionales; aprendices se autorregistran | Solo altas institucionales; aprendices por VID-65/VID-67 |
+| VID-31 HU-18 | Excusa aprobada → "Excusado" y no suma falla | Las justificaciones no borran ausencias | Se conserva la ausencia como `AUSENCIA_JUSTIFICADA`, auditada y apelable |
+| VID-35 HU-22 | Correo al cerrar sesión a quien quedó "Ausente" | La pérdida visual nunca genera ausencia (spec 14) | Aviso solo cuando el instructor confirma la ausencia; idempotente |
+
+Etiqueta en Jira: `alineada-contratos`.
+
 ## 4. Decisiones pendientes que afectan al backlog
 | Decisión | Afecta | Estado |
 |---|---|---|
