@@ -40,7 +40,7 @@
 | Alterar o borrar auditoría | Cadena de hash + trigger que bloquea UPDATE/DELETE/TRUNCATE; `verify_chain` detecta manipulación | ✅ |
 | Inyección SQL | SQLAlchemy Core con parámetros; sin SQL concatenado | ✅ |
 | Asignación masiva (campos extra en el body) | Modelos Pydantic explícitos | ✅ |
-| Dependencias comprometidas | `uv.lock` / `package-lock.json`, `pip-audit`, `npm audit` en CI | 🟡 7 avisos moderados en dependencias de lint (dev), sin parche disponible |
+| Dependencias comprometidas | `uv.lock` / `package-lock.json`, `pip-audit`, `npm audit` en CI | ✅ 0 vulnerabilidades (2026-12-05: CI detectó `cross-spawn` crítico en dev; corregido con `npm audit fix`) |
 
 ### R — Repudio
 | Amenaza | Control | Estado |
@@ -77,9 +77,8 @@
 | Contenedor como root | Imagen de API con usuario no root `sara` | ✅ |
 
 ## 4. Riesgos residuales aceptados en v0
-1. 7 avisos moderados de `npm audit` en dependencias de desarrollo (no llegan a producción).
-2. Sin rate limit global en el borde: se resolverá con el proxy de despliegue (decisión de infraestructura pendiente).
-3. Sin MFA: ninguna cuenta privilegiada real existe todavía; solo datos ficticios.
+1. Sin rate limit global en el borde: se resolverá con el proxy de despliegue (decisión de infraestructura pendiente).
+2. Sin MFA: ninguna cuenta privilegiada real existe todavía; solo datos ficticios.
 
 ## 5. Próxima revisión
 Al cerrar el Sprint 2 (recuperación de contraseña, MFA, sesiones), o antes si cambia una frontera de confianza.

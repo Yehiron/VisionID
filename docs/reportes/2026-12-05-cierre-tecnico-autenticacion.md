@@ -25,4 +25,4 @@ VID-2, VID-3, VID-4, VID-5, VID-6, VID-8 y VID-15 pasan a Done cuando se fusione
 ## Notas
 - Los criterios originales de VID-2/3/4/8 pedían JWT y MySQL; se implementó lo aprobado en la arquitectura (sesión en servidor, PostgreSQL). Explicado en comentarios de Jira.
 - La carpeta del proyecto está en `Documents`, sincronizada con iCloud: macOS marca como ocultos los `.pth` del `.venv` y Python deja de encontrar el paquete. Se agregó `pythonpath = ["src"]` a pytest; se recomienda mover el repositorio fuera de iCloud.
-- Riesgo residual: 7 avisos moderados de `npm audit` en dependencias de desarrollo (lint), sin parche disponible.
+- Dependencias: el primer CI detectó `cross-spawn` (crítico, solo desarrollo); se corrigió con `npm audit fix` junto con los avisos moderados de `minimatch`. `npm audit` queda en 0.
